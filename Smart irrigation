@@ -1,0 +1,33 @@
+import requests
+
+# OpenWeatherMap API (free API key required)
+API_KEY = "your_api_key_here"
+ZIP_CODE = "10001"       # Example: New York
+COUNTRY = "US"           # Change to "IN" for India, etc.
+
+# API URL with zip code
+url = f"http://api.openweathermap.org/data/2.5/weather?zip={ZIP_CODE},{COUNTRY}&appid={API_KEY}&units=metric"
+
+# Fetch weather data
+response = requests.get(url)
+data = response.json()
+
+if response.status_code == 200:
+    temp = data["main"]["temp"]
+    humidity = data["main"]["humidity"]
+    rain = data.get("rain", {}).get("1h", 0)  # Rain in last 1 hour
+
+    print(f"Temperature: {temp}°C")
+    print(f"Humidity: {humidity}%")
+    print(f"Rainfall (last hour): {rain} mm")
+
+    # Simple irrigation logic
+    if rain > 2:
+        print("Recent rain detected 🌧️ – irrigation skipped.")
+    elif humidity > 80:
+        print("Soil likely moist – irrigation skipped.")
+    else:
+        print("Dry conditions – irrigation system ON 💧")
+
+else:
+    print("Error fetching weather data. Check ZIP code or API key.")
